@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Docker Socket.IO Chat</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 20px; }
+    #messages { border: 1px solid #ddd; height: 300px; overflow:auto; padding:10px; }
+    #form { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Real-time Chat (Docker)</h2>
+  <div>
+    <label>Your name: <input id="name" placeholder="Your name" /></label>
+  </div>
+  <div id="messages"></div>
+
+  <form id="form" action="">
+    <input id="input" autocomplete="off" placeholder="Type a message..." /><button>Send</button>
+  </form>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const messages = document.getElementById('messages');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const nameInput = document.getElementById('name');
+
+    function append(msg) {
+      const div = document.createElement('div');
+      const t = new Date(msg.time).toLocaleTimeString();
+      div.textContent = `[${t}] ${msg.from}: ${msg.text}`;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    socket.on('connect', () => {
+      console.log('connected', socket.id);
+    });
+
+    socket.on('message', (m) => {
+      append(m);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit('message', text);
+      input.value = '';
+    });
+
+    nameInput.addEventListener('change', () => {
+      socket.emit('join', nameInput.value || 'Anonymous');
+    });
+  </script>
+</body>
+</html>

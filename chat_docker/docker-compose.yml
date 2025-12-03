@@ -1,0 +1,20 @@
+version: "3.8"
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: chat-redis
+    ports:
+      - "6379:6379"
+
+  server:
+    build: ./server
+    container_name: chat-server
+    ports:
+      - "3000:3000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    volumes:
+      - ./public:/app/public:ro
